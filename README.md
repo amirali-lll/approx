@@ -1,105 +1,95 @@
-# پروژه ژنتیک
-## توضیحات
-در این پروژه می‌خواهیم یک الگوریتم ژنتیک برای حل مسئله‌ی کمینه کردن تابع فرمولی بهینه‌سازی کنیم
+# Genetic Programming for Symbolic Regression
 
-## نحوه نگاشت مسئله به درخت و محدودیت ها
-برای نگاشت مسئله به درخت از یک درخت دودویی استفاده میکنیم که هر گره آن یک عملگر یا یک عدد است. عملگر ها شامل `+`، `-`، `*` ، `/` ، `sin` ، `cos`، `sqrt` ، `^` هستند. 
-ضمنا گره ها میتوانند x , e , pi هم باشند
-هر گره یک عمق دارد که از ریشه شروع میشود و به تعداد گره هایی که از ریشه به آن گره میرویم تعیین میشود.
+A genetic programming project that evolves mathematical expression trees to approximate target functions.
 
+The goal is to find an expression whose outputs are close to the target function over a set of input values.
 
-## نحوه انتخاب جمعیت اولیه
-برای انتخاب جمعیت اولیه تولید درخت های تصادفی با عمق تصادفی که عمق بین ۲ تا ۵ باشد انتخاب می‌کنیم.
+## How It Works
 
-## نحوه انتخاب والدین
-برای انتخاب والدین، ابتدا بهترین درخت نسل قبل را انتخاب میکنیم، سپس ۲۰ درصد از بهترین درخت ها را به عنوان والد انتخاب میکنیم. و سپس ۳۰ درصد را به صورت تصادفی انتخاب میکنیم.
+### Expression Representation
 
+Each candidate solution is represented as a binary expression tree. Nodes can contain:
 
-## نحوه تولید فرزندان
-برای تولید فرزندان ابتدا یک نقطه تصادفی انتخاب میکنیم و سپس از این نقطه به بعد درخت های والدین را جابجا میکنیم.
+- Arithmetic operators: `+`, `-`, `*`, `/`
+- Mathematical functions: `sin`, `cos`, `sqrt`, and exponentiation (`^`)
+- Terminals: `x`, `e`, and `pi`
+- Numeric constants
 
-## نحوه جایگزینی جمعیت
-برای جایگزین کردن جمعیت، ابتدا بهترین درخت های نسل قبل را انتخاب میکنیم و سپس ۲۰ درصد از بهترین درخت ها را به عنوان جمعیت جدید انتخاب میکنیم. و سپس ۳۰ درصد را به صورت تصادفی انتخاب میکنیم.
-سپس ۵۰ درصد از جمعیت جدید را با فرزندان جایگزین میکنیم.
+Each node has a depth, measured from the root.
 
-## نحوه توقف
-الگوریتم به تعداد نسل های مشخص شده که برسد توقف میکند
+### Initial Population
 
-## چالش های مواجه شده
-اصلی ترین چالش این بود که با اینکه بهترین درخت جهش پیدا نمیکند ولی افزایش MSE داشتیم 
-که با تلاش های بسیار فهمیدم علتش Shallow Copy بود که باعث میشد موقع بازتولید درخت ها آدرس یک گره چند جا باشه و احتمال جهشش خیلی بره بالا
-که با دیپ کپی کردن حلش کردم
+The initial population is generated from random expression trees with randomly selected depths between 2 and 5.
 
+### Parent Selection
 
-## گزارش سه آزمایش انجام شده
-### تابع اول
-تابع بهینه سازی : `x^2 + 2x + 1`
-#### نتیجه آزمایش اول 
-```
-Best tree MSE: 118.54505296112502
-Length of MSE values: 300
-Accuracy: 0.8882615742117748
-```
-#### نتیجه آزمایش دوم
-```
-Best tree: (x * (x + 2))
-Best tree MSE: 101.0
-Length of MSE values: 300
-Accuracy: 0.9047992242383014
-```
-#### نتیجه آزمایش سوم
-```
-Best tree: (x + (x * x))
-Best tree MSE: 135.006734006734
-Length of MSE values: 300
-Accuracy: 0.8727450909852043
-```
-### تابع دوم
-تابع بهینه سازی : `x^3 + 2x^2 + 3x + 1`
-#### نتیجه آزمایش اول 
-```
-Best tree: (((x * x) + x) * ((x + pi) - 0))
-Best tree MSE: 357.02693602693614
-Length of MSE values: 300
-Accuracy: 0.9978764103693115
-```
-#### نتیجه آزمایش دوم
-```
-Best tree: ((x * x) + ((pi * x) + (((x * 8) + x) * x)))
-Best tree MSE: 301.6817833113167
-Length of MSE values: 300
-Accuracy: 0.9982056023169098
-```
-#### نتیجه آزمایش سوم
-```
-Best tree: (x + ((9 - x) + ((2 + x) * (x * pi))))
-Best tree MSE: 255.00673400673412
-Length of MSE values: 300
-Accuracy: 0.9984832246493256 
-```
-### تابع سوم
-تابع بهینه سازی : `x^4 + 2x^3 + 3x^2 + 4x + 1`
-#### نتیجه آزمایش اول 
-```
-Best tree: (((e ^ 0) + (1 + x)) + (cos(1) + (5 + ((0 + x) + ((9 * x) + (((1 + 1) + (10 * x)) + pi))))))
-Best tree MSE: 62973.98127410105
-Length of MSE values: 300
-Accuracy: 0.9928671452297831
-```
-#### نتیجه آزمایش دوم
-```
-Best tree: (((9 + 6) * (pi + pi)) + ((e + x) + (((2 + x) * x) * pi)))
-Best tree MSE: 9086.712321457537
-Length of MSE values: 300
-Accuracy: 0.9989707781211167
-```
-#### نتیجه آزمایش سوم
-```
-Best tree: ((sqrt(7) + (8 * 9)) + (cos(0) * (((x * x) + (x * 2)) * ((x * x) - cos((sqrt(2) + x))))))
-Best tree MSE: 9955.658079221155
-Length of MSE values: 300
-Accuracy: 0.9988723555064443
-```
+Parents are selected using a combination of fitness-based and random selection:
 
-## نتیجه گیری
-با توجه به نتایج بالا میتوان گفت که الگوریتم ژنتیک برای حل مسائل بهینه سازی خوب عمل میکند و میتواند به جواب های نزدیک به جواب بهینه برسد.
+1. Select the best individual from the previous generation.
+2. Select 20% of the population from the highest-performing individuals.
+3. Select another 30% randomly.
+
+### Crossover
+
+A random crossover point is selected in each parent tree, and the corresponding subtrees are exchanged to produce offspring.
+
+### Population Replacement
+
+The next generation is formed by:
+
+1. Keeping the best individual from the previous generation.
+2. Carrying over 20% of the best individuals.
+3. Adding 30% randomly selected individuals.
+4. Replacing the remaining 50% with offspring.
+
+### Stopping Condition
+
+Evolution stops after the configured number of generations.
+
+## Experiments
+
+The algorithm was tested against three polynomial functions, with three runs for each target.
+
+### Target 1
+
+`f(x) = x² + 2x + 1`
+
+| Run | Best expression | MSE | Accuracy |
+|---|---|---:|---:|
+| 1 | Not recorded | 118.5451 | 0.8883 |
+| 2 | `x * (x + 2)` | 101.0000 | 0.9048 |
+| 3 | `x + (x * x)` | 135.0067 | 0.8727 |
+
+### Target 2
+
+`f(x) = x³ + 2x² + 3x + 1`
+
+| Run | Best expression | MSE | Accuracy |
+|---|---|---:|---:|
+| 1 | `((x * x) + x) * ((x + pi) - 0)` | 357.0269 | 0.9979 |
+| 2 | `(x * x) + ((pi * x) + (((x * 8) + x) * x))` | 301.6818 | 0.9982 |
+| 3 | `x + ((9 - x) + ((2 + x) * (x * pi)))` | 255.0067 | 0.9985 |
+
+### Target 3
+
+`f(x) = x⁴ + 2x³ + 3x² + 4x + 1`
+
+| Run | Best expression | MSE | Accuracy |
+|---|---|---:|---:|
+| 1 | `((e ^ 0) + (1 + x)) + (cos(1) + (5 + ((0 + x) + ((9 * x) + (((1 + 1) + (10 * x)) + pi))))))` | 62973.9813 | 0.9929 |
+| 2 | `((9 + 6) * (pi + pi)) + ((e + x) + (((2 + x) * x) * pi))` | 9086.7123 | 0.9990 |
+| 3 | `(sqrt(7) + (8 * 9)) + (cos(0) * (((x * x) + (x * 2)) * ((x * x) - cos((sqrt(2) + x))))))` | 9955.0791 | 0.9989 |
+
+*Note: Accuracy values and MSE are reproduced from the original project report; the accuracy formula is not specified here.*
+
+## A Debugging Lesson: Shallow vs. Deep Copy
+
+One of the most important issues encountered during development was an unexpected increase in MSE, even when the best individual was supposed to remain unchanged between generations.
+
+The cause was **shallow copying**: multiple parts of the population could reference the same tree nodes. Mutating one individual could therefore unintentionally affect another.
+
+Switching to deep copies ensured that individuals had independent expression trees and fixed the unintended mutation issue.
+
+## Takeaway
+
+This project explores how genetic programming can discover mathematical expressions through selection, crossover, and evolutionary search. The experiments also highlight practical implementation details—especially safe tree copying and mutation isolation—that can strongly affect evolutionary algorithms.
